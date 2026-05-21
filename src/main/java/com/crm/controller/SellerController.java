@@ -1,5 +1,6 @@
 package com.crm.controller;
 
+import com.crm.model.dto.analytics.BestPeriodResponse;
 import com.crm.model.dto.analytics.SellerAnalyticsResponse;
 import com.crm.model.dto.seller.SellerRequest;
 import com.crm.model.dto.seller.SellerResponse;
@@ -14,7 +15,6 @@ import com.crm.service.SellerService;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.List;
 
 @RestController
@@ -95,9 +95,11 @@ public class SellerController {
         return analyticsService.getSellerWithSumBellowThatValueByPeriod(amount, period);
     }
 
-
     @GetMapping("/{id}/best-transaction-period")
-    public String getBestTransactionPeriod(@PathVariable String id) {
-        return "getSellersBelowTotalAmount";
+    public BestPeriodResponse getBestTransactionPeriod(
+            @PathVariable Long id,
+            @RequestParam(defaultValue = "10") int window
+    ) {
+        return analyticsService.getBestPeriodForSeller(id, window);
     }
 }

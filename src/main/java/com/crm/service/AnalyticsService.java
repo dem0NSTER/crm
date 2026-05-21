@@ -2,6 +2,7 @@ package com.crm.service;
 
 import com.crm.exceptions.ExceptionInvalidPeriod;
 import com.crm.exceptions.ExceptionNoTransactionsFound;
+import com.crm.model.dto.analytics.BestPeriodResponse;
 import com.crm.model.dto.analytics.SellerAnalyticsResponse;
 import com.crm.model.enums.PeriodType;
 import com.crm.model.mapper.SellerMapper;
@@ -15,6 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 
 @Service
@@ -62,6 +64,45 @@ public class AnalyticsService {
 
         List<SellerTotalProjection> sellers = transactionRepository.findSellerTotalsBelowAmount(from, to, value);
         return SellerMapper.projectionToDto(sellers);
+    }
+
+    @Transactional(readOnly = true)
+    public BestPeriodResponse getBestPeriodForSeller(Long sellerId, int window) {
+        List<LocalDateTime> dates = transactionRepository
+                .findTransactionDatesBySellerId(sellerId);
+
+        if (dates.isEmpty()) {
+            throw new ExceptionNoTransactionsFound();
+        }
+
+        if (dates.size() == 1) {
+            return new BestPeriodResponse(dates.getFirst(), dates.getFirst(), 1);
+        }
+
+        return findBestPeriod(dates, window);
+    }
+
+    private BestPeriodResponse findBestPeriod(List<LocalDateTime> dates, int windowDays) {
+        int l = 0;
+        int bestCount = 0;
+
+        LocalDateTime bestStart = dates.getFirst();
+        LocalDateTime bestEnd = dates.getFirst();
+
+        for (int r = 0; r < dates.size(); r++) {
+            while (ChronoUnit.DAYS.between(dates.get(l).toLocalDate(), dates.get(r).toLocalDate()) >= windowDays) {
+                l++;
+            }
+
+            int curCount = r - l + 1;
+            if (curCount > bestCount) {
+                bestCount = curCount;
+                bestStart = dates.get(l);
+                bestEnd = dates.get(r);
+            }
+        }
+
+        return new BestPeriodResponse(bestStart, bestEnd, bestCount);
     }
 
     private LocalDateTime calculatePeriodFromDate(PeriodType periodType) {

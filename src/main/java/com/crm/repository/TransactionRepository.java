@@ -11,8 +11,6 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 public interface TransactionRepository extends JpaRepository<Transaction, Long> {
-    List<Transaction> findAllBySellerId(Long sellerId);
-
     @Query("""
             SELECT t.seller.id AS id,
                    t.seller.name AS name,
@@ -44,12 +42,12 @@ public interface TransactionRepository extends JpaRepository<Transaction, Long> 
     );
 
     @Query("""
-            SELECT t
+            SELECT t.transactionDate
             FROM Transaction t
             WHERE t.seller.id = :sellerId
-            ORDER BY t.transactionDate ASC
+            ORDER BY t.transactionDate asc
             """)
-    List<Transaction> findAllBySellerOrdered(
+    List<LocalDateTime> findTransactionDatesBySellerId(
             @Param("sellerId") Long sellerId
     );
 }
