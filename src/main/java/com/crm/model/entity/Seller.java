@@ -17,8 +17,13 @@ import java.time.LocalDateTime;
 public class Seller {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+
     private Long id;
+
     private String name;
+
     private String contactInfo;
+
     private LocalDateTime registrationDate;
+
 }

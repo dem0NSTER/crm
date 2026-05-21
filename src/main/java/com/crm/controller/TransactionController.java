@@ -1,32 +1,43 @@
 package com.crm.controller;
 
+import com.crm.model.dto.transactions.TransactionRequest;
+import com.crm.model.dto.transactions.TransactionResponse;
+import com.crm.model.mapper.TransactionMapper;
+import com.crm.service.TransactionService;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 @RestController
+@RequestMapping("/transactions")
 public class TransactionController {
 
-    @PostMapping("/transactions")
-    public String createTransaction() {
-        return "create seller";
+    final private TransactionService transactionService;
+
+    public TransactionController(TransactionService transactionService) {
+        this.transactionService = transactionService;
     }
 
-    @GetMapping("/transactions")
-    public String getTransactions() {
-        return "get seller";
+    @PostMapping("/")
+    public ResponseEntity<TransactionResponse> createTransaction(
+            @RequestBody TransactionRequest transactionRequest
+    ) {
+        TransactionResponse response = transactionService.CreateTransaction(transactionRequest);
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
-    @GetMapping("/transactions/{id}")
-    public String getTransaction(@PathVariable String id) {
-        return id;
+    @GetMapping("/")
+    public ResponseEntity<List<TransactionResponse>> getTransactions() {
+        List<TransactionResponse> response = transactionService.findAll();
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
-    @PatchMapping("transactions/{id}")
-    public String updateTransaction(@PathVariable String id) {
-        return "update seller";
+    @GetMapping("/{id}")
+    public ResponseEntity<TransactionResponse> GetTransactionById(@PathVariable Long id) {
+        TransactionResponse response = transactionService.findById(id);
+        return ResponseEntity.ok(response);
     }
 
-    @DeleteMapping("/transactions/{id}")
-    public String deleteTransactionById(@PathVariable String id) {
-        return "delete seller";
-    }
 }
