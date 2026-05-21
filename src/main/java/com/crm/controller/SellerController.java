@@ -1,15 +1,19 @@
 package com.crm.controller;
 
+import com.crm.model.dto.analytics.SellerAnalyticsResponse;
 import com.crm.model.dto.seller.SellerRequest;
 import com.crm.model.dto.seller.SellerResponse;
 import com.crm.model.dto.seller.SellerUpdateRequest;
-import com.crm.model.entity.Seller;
-import com.crm.model.mapper.SellerMapper;
+import com.crm.model.enums.PeriodType;
+import com.crm.service.AnalyticsService;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import com.crm.service.SellerService;
 
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -18,9 +22,11 @@ import java.util.List;
 public class SellerController {
 
     private final SellerService sellerService;
+    private final AnalyticsService analyticsService;
 
-    public SellerController(SellerService sellerService) {
+    public SellerController(SellerService sellerService, AnalyticsService analyticsService) {
         this.sellerService = sellerService;
+        this.analyticsService = analyticsService;
     }
 
     @PostMapping("/")
@@ -64,14 +70,29 @@ public class SellerController {
         return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
     }
 
-    @GetMapping("/top-performer")
-    public String getTopPerformerByPeriod() {
-        return "get top by period";
+    // Analytics
+    @GetMapping("/top-seller")
+    public SellerAnalyticsResponse getTopPerformerByPeriod(
+            @RequestParam PeriodType period
+    ) {
+        return analyticsService.getTopSellerByPeriod(period);
     }
 
     @GetMapping("/low-transaction-sum")
-    public String getSellersBelowTotalAmount() {
-        return "getSellersBelowTotalAmount";
+    public List<SellerAnalyticsResponse> getSellersBelowTotalAmount(
+            @RequestParam BigDecimal amount,
+            @RequestParam @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss") LocalDateTime from,
+            @RequestParam @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss") LocalDateTime to
+    ) {
+        return analyticsService.getSellerWithSumBellowThatValue(amount, from, to);
+    }
+
+    @GetMapping("/low-transaction-sum")
+    public List<SellerAnalyticsResponse> getSellersBelowTotalAmountByPeriod(
+            @RequestParam BigDecimal amount,
+            @RequestParam PeriodType period
+    ) {
+        return analyticsService.getSellerWithSumBellowThatValueByPeriod(amount, period);
     }
 
 

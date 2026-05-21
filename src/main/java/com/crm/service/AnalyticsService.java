@@ -26,26 +26,8 @@ public class AnalyticsService {
     @Transactional(readOnly = true)
     public SellerAnalyticsResponse getTopSellerByPeriod(PeriodType periodType) {
 
-        LocalDateTime from;
         LocalDateTime to = LocalDateTime.now();
-        LocalDate now = LocalDate.now();
-
-        switch (periodType) {
-
-            case DAY -> from = now.atStartOfDay();
-
-            case MONTH -> from = now.withDayOfMonth(1).atStartOfDay();
-
-            case YEAR -> from = now.withDayOfYear(1).atStartOfDay();
-
-            case QUARTER -> {
-                int month = now.getMonthValue();
-                int startMonth = ((month - 1) / 3) * 3 + 1;
-                from = LocalDate.of(now.getYear(), startMonth, 1).atStartOfDay();
-            }
-
-            default -> throw new ExceptionInvalidPeriod("Invalid period: " + periodType);
-        }
+        LocalDateTime from = calculatePeriodFromDate(periodType);
 
         SellerTotalProjection seller = transactionRepository
                 .findSellerTotalsByPeriod(from, to)
@@ -66,8 +48,39 @@ public class AnalyticsService {
         if (!from.isBefore(to)) {
             throw new ExceptionInvalidPeriod("Invalid period: 'from' must be before 'to'. From:" + from + ", to:" + to);
         }
-        
+
         List<SellerTotalProjection> sellers = transactionRepository.findSellerTotalsBelowAmount(from, to, value);
         return SellerMapper.projectionToDto(sellers);
+    }
+
+    public List<SellerAnalyticsResponse> getSellerWithSumBellowThatValueByPeriod(
+            BigDecimal value,
+            PeriodType periodType
+    ) {
+        LocalDateTime from = calculatePeriodFromDate(periodType);
+        LocalDateTime to = calculatePeriodFromDate(periodType);
+
+        List<SellerTotalProjection> sellers = transactionRepository.findSellerTotalsBelowAmount(from, to, value);
+        return SellerMapper.projectionToDto(sellers);
+    }
+
+    private LocalDateTime calculatePeriodFromDate(PeriodType periodType) {
+        LocalDateTime from;
+        LocalDate now = LocalDate.now();
+
+        switch (periodType) {
+            case DAY -> from = now.atStartOfDay();
+            case MONTH -> from = now.withDayOfMonth(1).atStartOfDay();
+            case YEAR -> from = now.withDayOfYear(1).atStartOfDay();
+            case QUARTER -> {
+                int month = now.getMonthValue();
+                int startMonth = ((month - 1) / 3) * 3 + 1;
+                from = LocalDate.of(now.getYear(), startMonth, 1).atStartOfDay();
+            }
+
+            default -> throw new ExceptionInvalidPeriod("Invalid period: " + periodType);
+        }
+
+        return from;
     }
 }
