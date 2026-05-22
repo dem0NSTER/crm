@@ -3,7 +3,8 @@ CREATE TABLE sellers
     id                BIGSERIAL PRIMARY KEY,
     name              VARCHAR(255) NOT NULL,
     contact_info      VARCHAR(255) NOT NULL,
-    registration_date TIMESTAMP    NOT NULL DEFAULT NOW()
+    registration_date TIMESTAMP    NOT NULL DEFAULT NOW(),
+    deleted_at        TIMESTAMP
 );
 
 CREATE TABLE transactions

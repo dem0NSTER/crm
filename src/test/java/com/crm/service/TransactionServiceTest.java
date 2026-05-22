@@ -45,7 +45,7 @@ class TransactionServiceTest {
         seller.setContactInfo("telegram");
         seller.setRegistrationDate(LocalDateTime.of(2026, 1, 1, 10, 0));
 
-        when(sellerRepository.findById(1L))
+        when(sellerRepository.findByIdAndDeletedAtIsNull(1L))
                 .thenReturn(Optional.of(seller));
         when(transactionRepository.save(org.mockito.ArgumentMatchers.any(Transaction.class)))
                 .thenAnswer(invocation -> {
@@ -75,7 +75,7 @@ class TransactionServiceTest {
 
     @Test
     void shouldThrowWhenCreatingTransactionForMissingSeller() {
-        when(sellerRepository.findById(1L))
+        when(sellerRepository.findByIdAndDeletedAtIsNull(1L))
                 .thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> transactionService.CreateTransaction(

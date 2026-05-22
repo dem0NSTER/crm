@@ -33,7 +33,7 @@ class SellerServiceTest {
     void shouldUpdateOnlyProvidedSellerFields() {
         Seller existingSeller = seller(1L, "John", "telegram");
 
-        when(sellerRepository.findById(1L))
+        when(sellerRepository.findByIdAndDeletedAtIsNull(1L))
                 .thenReturn(Optional.of(existingSeller));
         when(sellerRepository.save(existingSeller))
                 .thenReturn(existingSeller);
@@ -50,7 +50,7 @@ class SellerServiceTest {
 
     @Test
     void shouldThrowWhenUpdatingMissingSeller() {
-        when(sellerRepository.findById(1L))
+        when(sellerRepository.findByIdAndDeletedAtIsNull(1L))
                 .thenReturn(Optional.empty());
 
         assertThatThrownBy(() ->
@@ -59,24 +59,29 @@ class SellerServiceTest {
     }
 
     @Test
-    void shouldDeleteExistingSeller() {
-        when(sellerRepository.existsById(1L))
-                .thenReturn(true);
+    void shouldSoftDeleteExistingSeller() {
+        Seller existingSeller = seller(1L, "John", "telegram");
+
+        when(sellerRepository.findByIdAndDeletedAtIsNull(1L))
+                .thenReturn(Optional.of(existingSeller));
+        when(sellerRepository.save(existingSeller))
+                .thenReturn(existingSeller);
 
         sellerService.delete(1L);
 
-        verify(sellerRepository).deleteById(1L);
+        assertThat(existingSeller.getDeletedAt()).isNotNull();
+        verify(sellerRepository).save(existingSeller);
     }
 
     @Test
-    void shouldThrowAndNotDeleteWhenSellerDoesNotExist() {
-        when(sellerRepository.existsById(1L))
-                .thenReturn(false);
+    void shouldThrowAndNotSaveWhenSellerDoesNotExist() {
+        when(sellerRepository.findByIdAndDeletedAtIsNull(1L))
+                .thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> sellerService.delete(1L))
                 .isInstanceOf(ExceptionSellerNotFound.class);
 
-        verify(sellerRepository, never()).deleteById(1L);
+        verify(sellerRepository, never()).save(org.mockito.ArgumentMatchers.any(Seller.class));
     }
 
     private Seller seller(Long id, String name, String contactInfo) {

@@ -24,7 +24,8 @@ public class TransactionService {
     public TransactionResponse CreateTransaction(
             TransactionRequest transactionToCreate
     ) {
-        Seller seller = sellerRepository.findById(transactionToCreate.sellerId())
+        Seller seller = sellerRepository
+                .findByIdAndDeletedAtIsNull(transactionToCreate.sellerId())
                 .orElseThrow(() -> new ExceptionSellerNotFound(transactionToCreate.sellerId()));
 
         Transaction transaction = new Transaction();
@@ -43,16 +44,17 @@ public class TransactionService {
     }
 
     public TransactionResponse findById(Long id) {
-        Transaction transaction = transactionRepository.findById(id)
+        Transaction transaction = transactionRepository
+                .findById(id)
                 .orElseThrow(() -> new ExceptionTransactionNotFound(id));
         return TransactionMapper.EntityToDto(transaction);
     }
 
     public List<TransactionResponse> findBySellerId(Long sellerId) {
-        if (!sellerRepository.existsById(sellerId)) {
+        if (!sellerRepository.existsByIdAndDeletedAtIsNull(sellerId)) {
             throw new ExceptionSellerNotFound(sellerId);
         }
-        
+
         List<Transaction> transactions = transactionRepository.findBySellerId(sellerId);
         return TransactionMapper.EntityToDto(transactions);
     }

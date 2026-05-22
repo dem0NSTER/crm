@@ -29,19 +29,23 @@ public class SellerService {
 
     @Transactional(readOnly = true)
     public List<SellerResponse> findAll() {
-        List<Seller> sellers = sellerRepository.findAll();
+        List<Seller> sellers = sellerRepository.findAllByDeletedAtIsNull();
         return SellerMapper.EntityToDto(sellers);
     }
 
     @Transactional(readOnly = true)
     public SellerResponse findById(Long id) {
-        Seller seller = sellerRepository.findById(id).orElseThrow(() -> new ExceptionSellerNotFound(id));
+        Seller seller = sellerRepository
+                .findByIdAndDeletedAtIsNull(id)
+                .orElseThrow(() -> new ExceptionSellerNotFound(id));
         return SellerMapper.EntityToDto(seller);
     }
 
     @Transactional
     public SellerResponse update(Long id, @Nonnull SellerUpdateRequest sellerRequest) {
-        Seller sellerToUpdate = sellerRepository.findById(id).orElseThrow(() -> new ExceptionSellerNotFound(id));
+        Seller sellerToUpdate = sellerRepository
+                .findByIdAndDeletedAtIsNull(id)
+                .orElseThrow(() -> new ExceptionSellerNotFound(id));
 
         if (sellerRequest.name() != null) {
             sellerToUpdate.setName(sellerRequest.name());
@@ -59,10 +63,11 @@ public class SellerService {
 
     @Transactional
     public void delete(Long id) {
-        if (!sellerRepository.existsById(id)) {
-            throw new ExceptionSellerNotFound(id);
-        }
+        Seller seller = sellerRepository
+                .findByIdAndDeletedAtIsNull(id)
+                .orElseThrow(() -> new ExceptionSellerNotFound(id));
 
-        sellerRepository.deleteById(id);
+        seller.delete();
+        sellerRepository.save(seller);
     }
 }

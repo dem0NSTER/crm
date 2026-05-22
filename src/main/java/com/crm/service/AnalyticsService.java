@@ -70,7 +70,7 @@ public class AnalyticsService {
 
     @Transactional(readOnly = true)
     public BestPeriodResponse getBestPeriodForSeller(Long sellerId, int window) {
-        if (!sellerRepository.existsById(sellerId)) {
+        if (!sellerRepository.existsByIdAndDeletedAtIsNull(sellerId)) {
             throw new ExceptionSellerNotFound(sellerId);
         }
 

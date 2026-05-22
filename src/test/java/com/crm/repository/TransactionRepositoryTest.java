@@ -59,6 +59,7 @@ class TransactionRepositoryTest {
     void shouldFindSellerTotalsByPeriodOrderedByTotalAmountDesc() {
         Seller firstSeller = persistSeller("John");
         Seller secondSeller = persistSeller("Kate");
+        Seller deletedSeller = persistDeletedSeller("Deleted");
 
         persistTransaction(
                 firstSeller,
@@ -79,6 +80,11 @@ class TransactionRepositoryTest {
                 firstSeller,
                 BigDecimal.valueOf(1000),
                 LocalDateTime.of(2025, 12, 31, 10, 0)
+        );
+        persistTransaction(
+                deletedSeller,
+                BigDecimal.valueOf(2000),
+                LocalDateTime.of(2026, 1, 13, 10, 0)
         );
 
         entityManager.flush();
@@ -103,6 +109,7 @@ class TransactionRepositoryTest {
         Seller firstSeller = persistSeller("John");
         Seller secondSeller = persistSeller("Kate");
         Seller thirdSeller = persistSeller("Alex");
+        Seller deletedSeller = persistDeletedSeller("Deleted");
 
         persistTransaction(
                 firstSeller,
@@ -123,6 +130,11 @@ class TransactionRepositoryTest {
                 thirdSeller,
                 BigDecimal.valueOf(50),
                 LocalDateTime.of(2025, 12, 31, 10, 0)
+        );
+        persistTransaction(
+                deletedSeller,
+                BigDecimal.valueOf(100),
+                LocalDateTime.of(2026, 1, 13, 10, 0)
         );
 
         entityManager.flush();
@@ -162,12 +174,36 @@ class TransactionRepositoryTest {
         assertThat(result).containsExactly(earlierDate, middleDate, laterDate);
     }
 
+    @Test
+    void shouldNotFindTransactionDatesForDeletedSeller() {
+        Seller deletedSeller = persistDeletedSeller("Deleted");
+
+        persistTransaction(
+                deletedSeller,
+                BigDecimal.valueOf(100),
+                LocalDateTime.of(2026, 1, 10, 10, 0)
+        );
+
+        entityManager.flush();
+        entityManager.clear();
+
+        List<LocalDateTime> result = transactionRepository.findTransactionDatesBySellerId(deletedSeller.getId());
+
+        assertThat(result).isEmpty();
+    }
+
     private Seller persistSeller(String name) {
         Seller seller = new Seller();
         seller.setName(name);
         seller.setContactInfo(name.toLowerCase() + "@example.com");
         seller.setRegistrationDate(LocalDateTime.of(2026, 1, 1, 10, 0));
         return entityManager.persist(seller);
+    }
+
+    private Seller persistDeletedSeller(String name) {
+        Seller seller = persistSeller(name);
+        seller.setDeletedAt(LocalDateTime.of(2026, 1, 15, 10, 0));
+        return seller;
     }
 
     private Transaction persistTransaction(
