@@ -5,8 +5,10 @@ import com.crm.model.dto.analytics.SellerAnalyticsResponse;
 import com.crm.model.dto.seller.SellerRequest;
 import com.crm.model.dto.seller.SellerResponse;
 import com.crm.model.dto.seller.SellerUpdateRequest;
+import com.crm.model.dto.transactions.TransactionResponse;
 import com.crm.model.enums.PeriodType;
 import com.crm.service.AnalyticsService;
+import com.crm.service.TransactionService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Positive;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -18,6 +20,7 @@ import com.crm.service.SellerService;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
 @RestController
@@ -27,10 +30,16 @@ public class SellerController {
 
     private final SellerService sellerService;
     private final AnalyticsService analyticsService;
+    private final TransactionService transactionService;
 
-    public SellerController(SellerService sellerService, AnalyticsService analyticsService) {
+    public SellerController(
+            SellerService sellerService,
+            AnalyticsService analyticsService,
+            TransactionService transactionService
+    ) {
         this.sellerService = sellerService;
         this.analyticsService = analyticsService;
+        this.transactionService = transactionService;
     }
 
     @PostMapping()
@@ -54,6 +63,14 @@ public class SellerController {
             @PathVariable @Positive(message = "invalid id") Long id
     ) {
         SellerResponse response = sellerService.findById(id);
+        return ResponseEntity.ok(response);
+    }
+
+    @GetMapping("/{id}/transactions")
+    public ResponseEntity<List<TransactionResponse>> getUserTransactions(
+            @PathVariable @Positive(message = "invalid id") Long id
+    ) {
+        List<TransactionResponse> response = transactionService.findBySellerId(id);
         return ResponseEntity.ok(response);
     }
 

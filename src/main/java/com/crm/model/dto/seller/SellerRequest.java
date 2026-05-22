@@ -10,4 +10,5 @@ public record SellerRequest(
         @NotBlank(message = "Contact Info is required field")
         String contactInfo
 
-) {}
+) {
+}

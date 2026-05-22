@@ -11,6 +11,8 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 public interface TransactionRepository extends JpaRepository<Transaction, Long> {
+    List<Transaction> findBySellerId(Long sellerId);
+
     @Query("""
             SELECT t.seller.id AS id,
                    t.seller.name AS name,

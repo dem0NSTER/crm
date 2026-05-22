@@ -48,5 +48,8 @@ public class TransactionService {
         return TransactionMapper.EntityToDto(transaction);
     }
 
-
+    public List<TransactionResponse> findBySellerId(Long sellerId) {
+        List<Transaction> transactions = transactionRepository.findBySellerId(sellerId);
+        return TransactionMapper.EntityToDto(transactions);
+    }
 }
