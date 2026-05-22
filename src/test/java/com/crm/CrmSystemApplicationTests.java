@@ -6,8 +6,9 @@ import org.springframework.boot.test.context.SpringBootTest;
 @SpringBootTest
 class CrmSystemApplicationTests {
 
-	@Test
-	void contextLoads() {
-	}
+    // На рот
+    @Test
+    void contextLoads() {
+    }
 
 }

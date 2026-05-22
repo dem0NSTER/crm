@@ -6,7 +6,6 @@ import com.crm.model.dto.analytics.BestPeriodResponse;
 import com.crm.model.dto.analytics.SellerAnalyticsResponse;
 import com.crm.model.enums.PeriodType;
 import com.crm.model.mapper.SellerMapper;
-import com.crm.repository.SellerRepository;
 import com.crm.repository.TransactionRepository;
 import com.crm.repository.projections.SellerTotalProjection;
 import lombok.RequiredArgsConstructor;
@@ -23,7 +22,6 @@ import java.util.List;
 @RequiredArgsConstructor
 public class AnalyticsService {
     final private TransactionRepository transactionRepository;
-    final private SellerRepository sellerRepository;
 
     @Transactional(readOnly = true)
     public SellerAnalyticsResponse getTopSellerByPeriod(PeriodType periodType) {
@@ -77,7 +75,7 @@ public class AnalyticsService {
         }
 
         if (dates.size() == 1) {
-            LocalDateTime d = dates.get(0);
+            LocalDateTime d = dates.getFirst();
             return new BestPeriodResponse(d, d, 1);
         }
 
@@ -89,8 +87,8 @@ public class AnalyticsService {
         int l = 0;
         int bestCount = 0;
 
-        LocalDateTime bestStart = dates.get(0);
-        LocalDateTime bestEnd = dates.get(0);
+        LocalDateTime bestStart = dates.getFirst();
+        LocalDateTime bestEnd = dates.getFirst();
 
         for (int r = 0; r < dates.size(); r++) {
 
