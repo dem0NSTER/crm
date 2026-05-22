@@ -49,6 +49,10 @@ public class TransactionService {
     }
 
     public List<TransactionResponse> findBySellerId(Long sellerId) {
+        if (!sellerRepository.existsById(sellerId)) {
+            throw new ExceptionSellerNotFound(sellerId);
+        }
+        
         List<Transaction> transactions = transactionRepository.findBySellerId(sellerId);
         return TransactionMapper.EntityToDto(transactions);
     }

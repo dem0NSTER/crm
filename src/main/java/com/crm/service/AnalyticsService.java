@@ -2,10 +2,12 @@ package com.crm.service;
 
 import com.crm.exceptions.ExceptionInvalidPeriod;
 import com.crm.exceptions.ExceptionNoTransactionsFound;
+import com.crm.exceptions.ExceptionSellerNotFound;
 import com.crm.model.dto.analytics.BestPeriodResponse;
 import com.crm.model.dto.analytics.SellerAnalyticsResponse;
 import com.crm.model.enums.PeriodType;
 import com.crm.model.mapper.SellerMapper;
+import com.crm.repository.SellerRepository;
 import com.crm.repository.TransactionRepository;
 import com.crm.repository.projections.SellerTotalProjection;
 import lombok.RequiredArgsConstructor;
@@ -22,6 +24,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class AnalyticsService {
     final private TransactionRepository transactionRepository;
+    final private SellerRepository sellerRepository;
 
     @Transactional(readOnly = true)
     public SellerAnalyticsResponse getTopSellerByPeriod(PeriodType periodType) {
@@ -67,6 +70,10 @@ public class AnalyticsService {
 
     @Transactional(readOnly = true)
     public BestPeriodResponse getBestPeriodForSeller(Long sellerId, int window) {
+        if (!sellerRepository.existsById(sellerId)) {
+            throw new ExceptionSellerNotFound(sellerId);
+        }
+
         List<LocalDateTime> dates = transactionRepository
                 .findTransactionDatesBySellerId(sellerId);
 
