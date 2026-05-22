@@ -12,7 +12,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -51,8 +50,8 @@ public class SellerService {
             sellerToUpdate.setName(sellerRequest.name());
         }
 
-        if (sellerRequest.contactInf() != null) {
-            sellerToUpdate.setContactInfo(sellerRequest.contactInf());
+        if (sellerRequest.contactInfo() != null) {
+            sellerToUpdate.setContactInfo(sellerRequest.contactInfo());
         }
 
         Seller seller = sellerRepository.save(sellerToUpdate);
